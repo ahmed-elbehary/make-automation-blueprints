@@ -1,0 +1,151 @@
+{
+  "name": "Content Factory | مصنع المحتوى",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "google-sheets:watchRows",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "mode": "map",
+        "limit": 1,
+        "sheetId": "Sheet1",
+        "__IMTCONN__": null,
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "tableFirstRow": "A1:I1",
+        "includesHeaders": true
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "input": "You are a social media copywriter for GCC brands. From the idea, brand name and platform below, write: (1) an Arabic caption in Gulf-friendly Modern Standard Arabic, max 60 words, (2) an English caption, max 50 words, (3) 5 hashtags as one string separated by spaces, (4) one image prompt in English for a 4:5 product photo with empty space for text. Return ONLY valid raw JSON with exactly these keys: caption_ar, caption_en, hashtags, image_prompt. No markdown, no code fences, no extra text.\n\nIdea: {{1.`0`}} | Brand: {{1.`1`}} | Platform: {{1.`2`}}"
+      },
+      "module": "ai-tools:Ask",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "model": "medium",
+        "makeConnectionId": null
+      }
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "json": "{{replace(replace(2.answer; \"```json\"; \"\"); \"```\"; \"\")}}"
+      },
+      "module": "json:ParseJSON",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "url": "https://image.pollinations.ai/prompt/{{encodeURL(3.image_prompt)}}?width=1080&height=1350&nologo=true",
+        "shareCookies": false,
+        "stopOnHttpError": true
+      },
+      "module": "http:DownloadFile",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "authenticationType": "noAuth"
+      }
+    },
+    {
+      "id": 5,
+      "mapper": {
+        "data": "{{4.data}}",
+        "select": "map",
+        "convert": false,
+        "filename": "{{1.`1`}} - row {{1.`__ROW_NUMBER__`}}.jpg",
+        "folderId": "YOUR_DRIVE_FOLDER_ID"
+      },
+      "module": "google-drive:uploadAFile",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    },
+    {
+      "id": 6,
+      "mapper": {
+        "mode": "map",
+        "values": {
+          "3": "{{3.caption_ar}}",
+          "4": "{{3.caption_en}}",
+          "5": "{{3.hashtags}}",
+          "6": "{{3.image_prompt}}",
+          "7": "{{5.webViewLink}}",
+          "8": "Done"
+        },
+        "sheetId": "Sheet1",
+        "rowNumber": "{{1.`__ROW_NUMBER__`}}",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "tableFirstRow": "A1:Z1",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "module": "google-sheets:updateRow",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "dlq": false,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  },
+  "scheduling": {
+    "type": "on-demand"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "name": "Weekly Reviews Summary | ملخص التقييمات الأسبوعي",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {
+        "range": "A2:D500",
+        "select": "map",
+        "sheetId": "Sheet1",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "includesHeaders": false
+      },
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    },
+    {
+      "id": 2,
+      "filter": {
+        "name": "Last 7 days only",
+        "conditions": [
+          [
+            {
+              "a": "{{parseDate(1.`0`; \"YYYY-MM-DD\")}}",
+              "b": "{{addDays(now; -8)}}",
+              "o": "date:greater"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "value": "- [{{1.`0`}}] Rating {{1.`2`}}/5: {{1.`3`}}"
+      },
+      "module": "util:TextAggregator",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "feeder": 1,
+        "rowSeparator": "\n"
+      }
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "input": "Below are this week's customer reviews for Najd Roast. Write a one-page summary for the owner: overall mood in one sentence, top 3 praised points, top 3 complaints with how many reviews mention each, 3 suggested actions for next week, and 2 reviews worth replying to with a suggested reply each. Use only what the reviews say. Do not invent numbers. Write it in Arabic. Use plain text with clear section titles and short lines, no markdown symbols.\n\nReviews:\n{{2.text}}"
+      },
+      "module": "ai-tools:Ask",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "model": "medium",
+        "makeConnectionId": null
+      }
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "to": [
+          "you@example.com"
+        ],
+        "content": "<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.7\">{{replace(3.answer; newline; \"<br>\")}}</div>",
+        "subject": "ملخص تقييمات الأسبوع | Najd Roast",
+        "bodyType": "rawHtml"
+      },
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "dlq": false,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  },
+  "scheduling": {
+    "days": [
+      0
+    ],
+    "time": "09:00",
+    "type": "weekly"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

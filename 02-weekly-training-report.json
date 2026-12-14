@@ -1,0 +1,100 @@
+{
+  "name": "Weekly Training Report | تقرير الأحد",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "google-forms:watchResponses",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "limit": 100,
+        "formId": "YOUR_GOOGLE_FORM_ID",
+        "__IMTCONN__": null
+      }
+    },
+    {
+      "id": 2,
+      "filter": {
+        "name": "مش تجربة",
+        "conditions": [
+          [
+            {
+              "a": "{{1.answers.`6e444738`.textAnswers.answers[1].value}}",
+              "b": "تجربة",
+              "o": "text:notcontain"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "value": "{{1.answers.`431b4b0f`.textAnswers.answers[1].value}}"
+      },
+      "module": "util:FunctionAggregator2",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "fn": "sum",
+        "feeder": 1
+      }
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "to": [
+          "you@example.com"
+        ],
+        "content": "<div dir=\"rtl\"><h3>تقرير طلبات التدريب الأسبوعي</h3><p><b>إجمالي المتدربين المطلوبين الأسبوع ده:</b> {{2.result}}</p></div>",
+        "subject": "تقرير الأحد: إجمالي المتدربين المطلوبين",
+        "bodyType": "rawHtml"
+      },
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "dlq": false,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  },
+  "scheduling": {
+    "days": [
+      0
+    ],
+    "time": "09:00",
+    "type": "weekly"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

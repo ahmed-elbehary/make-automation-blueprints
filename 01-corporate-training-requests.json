@@ -1,0 +1,359 @@
+{
+  "name": "Corporate Training Requests | طلبات تدريب الشركات",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "google-forms:watchResponses",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "limit": 10,
+        "formId": "YOUR_GOOGLE_FORM_ID",
+        "__IMTCONN__": null
+      }
+    },
+    {
+      "id": 2,
+      "filter": {
+        "name": "مش تجربة",
+        "conditions": [
+          [
+            {
+              "a": "{{1.answers.`6e444738`.textAnswers.answers[1].value}}",
+              "b": "تجربة",
+              "o": "text:notcontain"
+            }
+          ]
+        ]
+      },
+      "mapper": null,
+      "module": "builtin:BasicRouter",
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "0": "{{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}}",
+                  "1": "{{trim(1.answers.`60004606`.textAnswers.answers[1].value)}}",
+                  "2": "{{trim(1.answers.`353b87ee`.textAnswers.answers[1].value)}}",
+                  "3": "'{{trim(1.answers.`69f94a5f`.textAnswers.answers[1].value)}}",
+                  "4": "{{1.answers.`431b4b0f`.textAnswers.answers[1].value}}",
+                  "5": "{{formatDate(parseDate(1.answers.`1afb011f`.textAnswers.answers[1].value; \"YYYY-MM-DD\"); \"DD/MM/YYYY\")}}",
+                  "6": "{{formatDate(1.createTime; \"DD/MM/YYYY HH:mm\")}}"
+                },
+                "sheetId": "شركات صغيرة",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -300
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "صغيرة",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.answers.`431b4b0f`.textAnswers.answers[1].value}}",
+                      "b": "20",
+                      "o": "number:lessorequal"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 4,
+              "mapper": {
+                "to": [
+                  "{{trim(1.answers.`353b87ee`.textAnswers.answers[1].value)}}"
+                ],
+                "content": "<div dir=\"rtl\"><h3>أهلًا بيك يا {{trim(1.answers.`60004606`.textAnswers.answers[1].value)}}</h3><p>شكرًا على طلب تدريب فريق {{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}} ({{1.answers.`431b4b0f`.textAnswers.answers[1].value}} متدرب).</p><p>باقة الاشتراك بتاعتكم جاهزة، وتقدروا تبدأوا على طول.</p><p>[اسم شركتك]</p></div>",
+                "subject": "أهلًا بيك يا {{trim(1.answers.`60004606`.textAnswers.answers[1].value)}}",
+                "bodyType": "rawHtml"
+              },
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -300
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 5,
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "0": "{{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}}",
+                  "1": "{{trim(1.answers.`60004606`.textAnswers.answers[1].value)}}",
+                  "2": "{{trim(1.answers.`353b87ee`.textAnswers.answers[1].value)}}",
+                  "3": "'{{trim(1.answers.`69f94a5f`.textAnswers.answers[1].value)}}",
+                  "4": "{{1.answers.`431b4b0f`.textAnswers.answers[1].value}}",
+                  "5": "{{formatDate(parseDate(1.answers.`1afb011f`.textAnswers.answers[1].value; \"YYYY-MM-DD\"); \"DD/MM/YYYY\")}}",
+                  "6": "{{formatDate(1.createTime; \"DD/MM/YYYY HH:mm\")}}"
+                },
+                "sheetId": "شركات كبيرة",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 0
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "كبيرة",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.answers.`431b4b0f`.textAnswers.answers[1].value}}",
+                      "b": "100",
+                      "o": "number:greater"
+                    }
+                  ]
+                ]
+              },
+              "onerror": [
+                {
+                  "id": 11,
+                  "mapper": {
+                    "to": [
+                      "you@example.com"
+                    ],
+                    "content": "<div dir=\"rtl\"><h3>⚠️ شيت الشركات الكبيرة وقع</h3><p><b>الشركة:</b> {{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}}</p><p><b>رسالة الغلط:</b> {{5.error.message}}</p><p>الطلب اتحفظ في Incomplete executions، وMake هيحاول تاني لوحده.</p></div>",
+                    "subject": "السيناريو وقع: طلب شركة كبيرة",
+                    "bodyType": "rawHtml"
+                  },
+                  "module": "google-email:sendAnEmail",
+                  "version": 4,
+                  "metadata": {
+                    "designer": {
+                      "x": 600,
+                      "y": 200
+                    }
+                  },
+                  "parameters": {
+                    "__IMTCONN__": null
+                  }
+                },
+                {
+                  "id": 12,
+                  "mapper": {
+                    "count": 3,
+                    "retry": true,
+                    "interval": 15
+                  },
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 900,
+                      "y": 200
+                    }
+                  },
+                  "parameters": {}
+                }
+              ]
+            },
+            {
+              "id": 6,
+              "mapper": {
+                "to": [
+                  "you@example.com"
+                ],
+                "content": "<div dir=\"rtl\"><h3>طلب شركة كبيرة جديد</h3><p><b>الشركة:</b> {{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}}</p><p><b>المسؤول:</b> {{trim(1.answers.`60004606`.textAnswers.answers[1].value)}}</p><p><b>الإيميل:</b> {{trim(1.answers.`353b87ee`.textAnswers.answers[1].value)}}</p><p><b>الموبايل:</b> {{trim(1.answers.`69f94a5f`.textAnswers.answers[1].value)}}</p><p><b>عدد المتدربين:</b> {{1.answers.`431b4b0f`.textAnswers.answers[1].value}}</p><p><b>الكورسات:</b> {{join(map(1.answers.`3f890d35`.textAnswers.answers; \"value\"); \"، \")}}</p><p><b>ميعاد البداية:</b> {{formatDate(parseDate(1.answers.`1afb011f`.textAnswers.answers[1].value; \"YYYY-MM-DD\"); \"DD/MM/YYYY\")}}</p></div>",
+                "subject": "عاجل: شركة كبيرة عايزة تدرّب {{1.answers.`431b4b0f`.textAnswers.answers[1].value}} متدرب",
+                "bodyType": "rawHtml"
+              },
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 0
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              }
+            },
+            {
+              "id": 7,
+              "mapper": {
+                "array": "{{1.answers.`3f890d35`.textAnswers.answers}}"
+              },
+              "module": "builtin:BasicFeeder",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 0
+                }
+              },
+              "parameters": {}
+            },
+            {
+              "id": 8,
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "0": "{{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}}",
+                  "1": "{{7.value}}",
+                  "2": "{{1.answers.`431b4b0f`.textAnswers.answers[1].value}}"
+                },
+                "sheetId": "خطة التدريب",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 0
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 9,
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "0": "{{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}}",
+                  "1": "{{trim(1.answers.`60004606`.textAnswers.answers[1].value)}}",
+                  "2": "{{trim(1.answers.`353b87ee`.textAnswers.answers[1].value)}}",
+                  "3": "'{{trim(1.answers.`69f94a5f`.textAnswers.answers[1].value)}}",
+                  "4": "{{1.answers.`431b4b0f`.textAnswers.answers[1].value}}",
+                  "5": "{{formatDate(parseDate(1.answers.`1afb011f`.textAnswers.answers[1].value; \"YYYY-MM-DD\"); \"DD/MM/YYYY\")}}",
+                  "6": "{{formatDate(1.createTime; \"DD/MM/YYYY HH:mm\")}}"
+                },
+                "sheetId": "شركات متوسطة",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 300
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "متوسطة",
+                "conditions": []
+              }
+            },
+            {
+              "id": 10,
+              "mapper": {
+                "to": [
+                  "you@example.com"
+                ],
+                "content": "<div dir=\"rtl\"><h3>طلب تدريب جديد</h3><p><b>الشركة:</b> {{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}}</p><p><b>المسؤول:</b> {{trim(1.answers.`60004606`.textAnswers.answers[1].value)}}</p><p><b>الإيميل:</b> {{trim(1.answers.`353b87ee`.textAnswers.answers[1].value)}}</p><p><b>الموبايل:</b> {{trim(1.answers.`69f94a5f`.textAnswers.answers[1].value)}}</p><p><b>عدد المتدربين:</b> {{1.answers.`431b4b0f`.textAnswers.answers[1].value}}</p><p><b>الكورسات:</b> {{join(map(1.answers.`3f890d35`.textAnswers.answers; \"value\"); \"، \")}}</p><p><b>ميعاد البداية:</b> {{formatDate(parseDate(1.answers.`1afb011f`.textAnswers.answers[1].value; \"YYYY-MM-DD\"); \"DD/MM/YYYY\")}}</p><p><b>اتصلوا خلال يوم.</b></p></div>",
+                "subject": "طلب تدريب جديد: {{trim(1.answers.`6e444738`.textAnswers.answers[1].value)}} - {{1.answers.`431b4b0f`.textAnswers.answers[1].value}} متدرب",
+                "bodyType": "rawHtml"
+              },
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 300
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": null
+              }
+            }
+          ]
+        }
+      ],
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "else": 2
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "dlq": true,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    },
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "indefinitely",
+    "interval": 3600
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

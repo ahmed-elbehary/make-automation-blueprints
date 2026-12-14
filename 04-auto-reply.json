@@ -1,0 +1,147 @@
+{
+  "name": "Auto Reply | الرد الآلي على العملاء",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {
+        "from": "share",
+        "limit": 5,
+        "filter": [
+          [
+            {
+              "a": "J",
+              "o": "notexist"
+            },
+            {
+              "a": "B",
+              "o": "exist"
+            }
+          ]
+        ],
+        "sheetId": "Form Responses 1",
+        "sortOrder": "asc",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "tableFirstRow": "A1:Z1",
+        "includesHeaders": true
+      },
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "input": "You handle new inquiries for [Your name], who produces AI product images, AI videos and automations for GCC brands. Read the customer's message, then return ONLY valid raw JSON (no markdown, no code fences, no extra text) with exactly these keys: language (ar or en), service_requested (short phrase), urgency (low, medium or high), budget_mentioned (yes or no), and reply.\n\nRules for budget_mentioned: answer \"yes\" ONLY if the customer states an actual budget amount or range they are willing to pay (for example \"my budget is 3000 AED\" or \"between 500 and 1000 dollars\"). If the customer only asks about the price or cost, or asks what budget is needed, without giving any number, answer \"no\".\n\nRules for reply: a polite reply in the customer's language, max 90 words, that greets the customer by name, confirms what they asked for, asks one clarifying question, and offers a call. Never invent prices, delivery dates or timelines, and do not promise to meet any deadline. Sign the reply as [Your name].\n\nCustomer name: {{1.`1`}}\nMessage: {{1.`3`}}"
+      },
+      "module": "ai-tools:Ask",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "model": "medium",
+        "makeConnectionId": null
+      }
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "json": "{{replace(replace(2.answer; \"```json\"; \"\"); \"```\"; \"\")}}"
+      },
+      "module": "json:ParseJSON",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "to": [
+          "{{1.`2`}}"
+        ],
+        "content": "<div dir=\"auto\">{{replace(3.reply; newline; \"<br>\")}}</div>",
+        "subject": "Re: {{3.service_requested}}",
+        "bodyType": "rawHtml"
+      },
+      "module": "google-email:createADraft",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    },
+    {
+      "id": 5,
+      "mapper": {
+        "mode": "map",
+        "values": {
+          "4": "{{3.language}}",
+          "5": "{{3.service_requested}}",
+          "6": "{{3.urgency}}",
+          "7": "{{3.budget_mentioned}}",
+          "8": "{{3.reply}}",
+          "9": "Draft created"
+        },
+        "sheetId": "Form Responses 1",
+        "rowNumber": "{{1.`__ROW_NUMBER__`}}",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "tableFirstRow": "A1:Z1",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "module": "google-sheets:updateRow",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": null
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "dlq": false,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  },
+  "scheduling": {
+    "type": "on-demand"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}
